@@ -1,12 +1,14 @@
-import { cn } from '@src/common/utils/cn';
-import { FONT_CATALOG, getFontDefinition, getFontStack, resolveFontWeight } from '@src/lib/fonts/fontCatalog';
+import { FONT_CATALOG, getFontDefinition, pickClosestWeight } from '@src/lib/fonts/fontCatalog';
 import { TextTransforms, type TextTransformValues } from '@src/lib/renderer/types';
 import { ColorField } from '../../components/ui/ColorField';
 import { PanelSection } from '../../components/ui/PanelSection';
 import { SegmentedControl } from '../../components/ui/SegmentedControl';
 import { SelectField } from '../../components/ui/SelectField';
 import { SliderField } from '../../components/ui/SliderField';
+import { useCustomFonts } from '../../hooks/useCustomFonts';
 import { PanelBody, PanelLayout } from '../side-panel/PanelLayout';
+import { CustomFontsField } from './CustomFontsField';
+import { FontOption } from './FontOption';
 import { useStyleEditor } from './useStyleEditor';
 
 const WEIGHT_NAMES: Record<number, string> = {
@@ -29,9 +31,11 @@ const TEXT_CASE_OPTIONS: ReadonlyArray<{ value: TextTransformValues; label: stri
 
 export function FontPanel() {
   const { style, setStyle, isEditable } = useStyleEditor();
+  const customFonts = useCustomFonts();
 
-  const { weights } = getFontDefinition(style.fontId);
-  const resolvedWeight = resolveFontWeight({ fontId: style.fontId, weight: style.fontWeight });
+  const selectedFont = customFonts.find((font) => font.id === style.fontId) ?? getFontDefinition(style.fontId);
+  const { weights } = selectedFont;
+  const resolvedWeight = pickClosestWeight({ weights, weight: style.fontWeight });
   const weightOptions = weights.map((weight) => ({
     value: String(weight),
     label: WEIGHT_NAMES[weight] ?? String(weight),
@@ -42,33 +46,21 @@ export function FontPanel() {
       <PanelBody>
         <PanelSection title='Typeface'>
           <div className='grid grid-cols-2 gap-2'>
-            {FONT_CATALOG.map((font) => {
-              const isSelected = font.id === style.fontId;
-
-              return (
-                <button
-                  key={font.id}
-                  type='button'
-                  aria-pressed={isSelected}
-                  disabled={!isEditable}
-                  onClick={() => setStyle({ fontId: font.id })}
-                  className={cn(
-                    'truncate rounded-lg border px-3 py-2.5 text-left text-[15px] transition-colors outline-none',
-                    'focus-visible:ring-2 focus-visible:ring-violet-500/60 disabled:cursor-not-allowed disabled:opacity-50',
-                    isSelected
-                      ? 'border-violet-500/70 bg-violet-500/10 text-zinc-50'
-                      : 'border-zinc-800 bg-zinc-900/50 text-zinc-300 hover:border-zinc-700',
-                  )}
-                  style={{
-                    fontFamily: getFontStack(font.id),
-                    fontWeight: resolveFontWeight({ fontId: font.id, weight: 600 }),
-                  }}
-                >
-                  {font.label}
-                </button>
-              );
-            })}
+            {FONT_CATALOG.map((font) => (
+              <FontOption
+                key={font.id}
+                font={font}
+                isSelected={font.id === style.fontId}
+                disabled={!isEditable}
+                onSelect={() => setStyle({ fontId: font.id })}
+              />
+            ))}
           </div>
+          <CustomFontsField
+            selectedFontId={style.fontId}
+            isEditable={isEditable}
+            onSelect={(fontId) => setStyle({ fontId })}
+          />
           <SelectField
             label='Weight'
             value={String(resolvedWeight)}

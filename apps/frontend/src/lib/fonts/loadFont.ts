@@ -1,7 +1,7 @@
-import { getCanvasFont, type FontIdValues } from './fontCatalog';
+import { getCanvasFont, type FontId } from './fontCatalog';
 
 type LoadFontProps = {
-  fontId: FontIdValues;
+  fontId: FontId;
   weight: number;
   /**
    * The text that will be drawn, so the right character subsets are downloaded.

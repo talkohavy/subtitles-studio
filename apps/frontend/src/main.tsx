@@ -6,8 +6,11 @@ import { createRoot } from 'react-dom/client';
 import { Provider } from 'react-redux';
 import { Tooltip } from 'radix-ui';
 import { Toaster } from 'sonner';
+import { restoreCustomFonts } from '@src/lib/fonts/customFonts';
 import { App } from './App';
 import { store } from './store';
+
+void restoreCustomFonts();
 
 const rootElement = document.getElementById('root');
 

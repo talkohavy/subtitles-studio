@@ -3,6 +3,7 @@ import { getFontSampleText } from '@src/lib/fonts/getFontSampleText';
 import { loadFont } from '@src/lib/fonts/loadFont';
 import { player } from '@src/lib/player/playerController';
 import { renderFrame, type DrawSource } from '@src/lib/renderer/renderFrame';
+import { useCustomFonts } from '../../hooks/useCustomFonts';
 import type { CanvasSettings, Rect, SubtitleStyle } from '@src/lib/renderer/types';
 import type { Cue } from '@src/lib/subtitles/types';
 
@@ -56,6 +57,8 @@ export function usePreviewRenderer(props: UsePreviewRendererProps): RefObject<Re
   const { cues, style, language } = frameState;
   const { fontId, fontWeight } = style;
   const fontSample = getFontSampleText({ cues, style, language });
+  // A custom font can be registered after the style that uses it is restored.
+  const customFonts = useCustomFonts();
 
   useEffect(() => {
     let isCurrent = true;
@@ -71,7 +74,7 @@ export function usePreviewRenderer(props: UsePreviewRendererProps): RefObject<Re
     return () => {
       isCurrent = false;
     };
-  }, [fontId, fontWeight, fontSample]);
+  }, [fontId, fontWeight, fontSample, customFonts]);
 
   return captionBoundsRef;
 }

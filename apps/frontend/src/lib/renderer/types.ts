@@ -1,4 +1,4 @@
-import type { FontIdValues } from '@src/lib/fonts/fontCatalog';
+import type { FontId } from '@src/lib/fonts/fontCatalog';
 
 export const TextTransforms = {
   None: 'none',
@@ -64,7 +64,7 @@ export type CanvasFillValues = (typeof CanvasFills)[keyof typeof CanvasFills];
  * so captions look the same in the preview and in the export.
  */
 export type SubtitleStyle = {
-  fontId: FontIdValues;
+  fontId: FontId;
   fontSize: number;
   fontWeight: number;
   textTransform: TextTransformValues;
